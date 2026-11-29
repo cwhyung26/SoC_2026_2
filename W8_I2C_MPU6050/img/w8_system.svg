@@ -1,0 +1,90 @@
+<svg width="760" height="330" viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+  <path d="M2 1L8 5L2 9" fill="none" stroke="#555" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+<style>
+.bg  {fill:#ffffff;}
+.ps  {fill:#eeedfe;stroke:#7f77dd;stroke-width:1;}
+.ic  {fill:#f4f4f4;stroke:#999;stroke-width:1;}
+.ip  {fill:#e6f1fb;stroke:#378add;stroke-width:1;}
+.ila {fill:#fdf3d9;stroke:#c9962c;stroke-width:1;}
+.ext {fill:#e1f5ee;stroke:#1d9e75;stroke-width:1;}
+.zone{fill:none;stroke:#aaa;stroke-width:1;stroke-dasharray:5 4;}
+.al  {stroke:#666;stroke-width:1.6;fill:none;marker-end:url(#arr);}
+.bus {stroke:#666;stroke-width:3;fill:none;}
+.wire{stroke:#1d9e75;stroke-width:2;fill:none;}
+.dbg {stroke:#c9962c;stroke-width:1.4;fill:none;stroke-dasharray:4 3;}
+.h   {font:700 13px sans-serif;fill:#1a1a1a;text-anchor:start;}
+.t   {font:600 11px sans-serif;fill:#1a1a1a;text-anchor:middle;dominant-baseline:central;}
+.s   {font:400 9.5px sans-serif;fill:#444;text-anchor:middle;dominant-baseline:central;}
+.sl  {font:400 10px sans-serif;fill:#444;text-anchor:start;dominant-baseline:central;}
+.zt  {font:700 11px sans-serif;fill:#888;text-anchor:middle;}
+.pin {font:600 10px Consolas,monospace;fill:#1d9e75;text-anchor:start;dominant-baseline:central;}
+</style>
+<rect class="bg" x="0" y="0" width="760" height="330"/>
+<text class="h" x="16" y="24">이번 주 하드웨어 — AXI IIC 하나로 MPU6050과 대화한다</text>
+
+<rect class="zone" x="16" y="40" width="520" height="230" rx="8"/>
+<text class="zt" x="276" y="56">Zynq (xc7z007s)</text>
+<rect class="zone" x="560" y="40" width="184" height="230" rx="8"/>
+<text class="zt" x="652" y="56">shield 브레드보드</text>
+
+<!-- PS -->
+<rect class="ps" x="30" y="100" width="100" height="70" rx="6"/>
+<text class="t" x="80" y="124">PS</text>
+<text class="s" x="80" y="142">Cortex-A9</text>
+<text class="s" x="80" y="156">M_AXI_GP0</text>
+
+<!-- interconnect -->
+<rect class="ic" x="160" y="90" width="70" height="90" rx="6"/>
+<text class="t" x="195" y="128">AXI</text>
+<text class="t" x="195" y="143">Interconnect</text>
+<path class="bus" d="M130 135 H160"/>
+
+<!-- axi_iic -->
+<rect class="ip" x="270" y="72" width="130" height="58" rx="6"/>
+<text class="t" x="335" y="92">axi_iic_0</text>
+<text class="s" x="335" y="108">I²C 컨트롤러, 100 kHz</text>
+<text class="s" x="335" y="121">0x4160_0000</text>
+<path class="bus" d="M230 110 H270"/>
+
+<!-- axi_gpio -->
+<rect class="ip" x="270" y="170" width="130" height="50" rx="6"/>
+<text class="t" x="335" y="188">axi_gpio_0</text>
+<text class="s" x="335" y="204">채널1 입력 · 채널2 출력</text>
+<path class="bus" d="M230 160 H250 V195 H270"/>
+
+<!-- ILA -->
+<rect class="ila" x="420" y="140" width="100" height="44" rx="6"/>
+<text class="t" x="470" y="156">system_ila_0</text>
+<text class="s" x="470" y="172">SCL·SDA를 본다</text>
+<path class="dbg" d="M470 101 V140"/>
+
+<!-- IIC lines to shield -->
+<path class="wire" d="M400 90 H600"/>
+<path class="wire" d="M400 112 H600"/>
+<text class="pin" x="420" y="82">SCL  (P16)</text>
+<text class="pin" x="512" y="122">SDA  (P15)</text>
+
+<!-- led / sw lines -->
+<path class="al" d="M400 188 H600"/>
+<text class="pin" x="420" y="182">led4[3:0]</text>
+<path class="al" d="M600 236 H380 V220"/>
+<text class="pin" x="420" y="248">sw4[3:0]</text>
+
+<!-- GY-521 -->
+<rect class="ext" x="600" y="70" width="130" height="64" rx="6"/>
+<text class="t" x="665" y="88">GY-521</text>
+<text class="s" x="665" y="104">MPU6050, 주소 0x68</text>
+<text class="s" x="665" y="118">VCC 3.3V · GND</text>
+
+<rect class="ext" x="600" y="168" width="130" height="40" rx="6"/>
+<text class="t" x="665" y="188">LED 4개 (2,4,6,8번)</text>
+<rect class="ext" x="600" y="218" width="130" height="40" rx="6"/>
+<text class="t" x="665" y="238">스위치 4개 (10~13번)</text>
+
+<text class="sl" x="16" y="292">· SCL/SDA 핀은 보드 인터페이스 shield_i2c가 정해 준다 → XDC에는 7주차와 같은 sw4·led4 8핀만 있다.</text>
+<text class="sl" x="16" y="312">· 인터럽트는 쓰지 않는다. PS가 원할 때 묻고(쓰기·읽기), MPU6050은 묻는 말에만 답한다.</text>
+</svg>
