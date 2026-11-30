@@ -16,18 +16,18 @@
 
 <!-- legend -->
 <rect class="cd" x="400" y="14" width="14" height="12" rx="2"/><text class="sl2" x="420" y="20">START/STOP</text>
-<rect class="m"  x="500" y="14" width="14" height="12" rx="2"/><text class="sl2" x="520" y="20">Zynq가 보낸다</text>
-<rect class="sl" x="610" y="14" width="14" height="12" rx="2"/><text class="sl2" x="630" y="20">MPU6050이 보낸다</text>
+<rect class="m"  x="500" y="14" width="14" height="12" rx="2"/><text class="sl2" x="520" y="20">마스터(Zynq) 송신</text>
+<rect class="sl" x="610" y="14" width="14" height="12" rx="2"/><text class="sl2" x="630" y="20">슬레이브(MPU6050) 송신</text>
 
 <!-- ============ write ============ -->
-<text class="h" x="16" y="52">쓰기 — PWR_MGMT_1(0x6B)에 0x00을 쓴다</text>
+<text class="h" x="16" y="52">쓰기 트랜잭션 — PWR_MGMT_1(0x6B) ← 0x00</text>
 
 <rect class="cd" x="16"  y="68" width="34"  height="40" rx="4"/><text class="t" x="33"  y="88">S</text>
 <rect class="m"  x="50"  y="68" width="130" height="40" rx="4"/><text class="c" x="115" y="82">0x68 + W</text><text class="s" x="115" y="98">주소 7비트 + 0 = 0xD0</text>
 <rect class="sl" x="180" y="68" width="34"  height="40" rx="4"/><text class="t" x="197" y="88">A</text>
 <rect class="m"  x="214" y="68" width="130" height="40" rx="4"/><text class="c" x="279" y="82">0x6B</text><text class="s" x="279" y="98">레지스터 번호</text>
 <rect class="sl" x="344" y="68" width="34"  height="40" rx="4"/><text class="t" x="361" y="88">A</text>
-<rect class="m"  x="378" y="68" width="130" height="40" rx="4"/><text class="c" x="443" y="82">0x00</text><text class="s" x="443" y="98">넣을 값</text>
+<rect class="m"  x="378" y="68" width="130" height="40" rx="4"/><text class="c" x="443" y="82">0x00</text><text class="s" x="443" y="98">기록 데이터</text>
 <rect class="sl" x="508" y="68" width="34"  height="40" rx="4"/><text class="t" x="525" y="88">A</text>
 <rect class="cd" x="542" y="68" width="34"  height="40" rx="4"/><text class="t" x="559" y="88">P</text>
 
@@ -35,7 +35,7 @@
 <text class="fn" x="313" y="134">XIic_Send(IIC_BASE, 0x68, buf, 2, XIIC_STOP)      buf = { 0x6B, 0x00 }</text>
 
 <!-- ============ read ============ -->
-<text class="h" x="16" y="182">읽기 — WHO_AM_I(0x75)를 1바이트 읽는다</text>
+<text class="h" x="16" y="182">읽기 트랜잭션 — WHO_AM_I(0x75) 1바이트</text>
 
 <rect class="cd" x="16"  y="198" width="34"  height="40" rx="4"/><text class="t" x="33"  y="218">S</text>
 <rect class="m"  x="50"  y="198" width="104" height="40" rx="4"/><text class="c" x="102" y="212">0x68 + W</text><text class="s" x="102" y="228">0xD0</text>
@@ -45,20 +45,20 @@
 <rect class="cd" x="318" y="198" width="34"  height="40" rx="4"/><text class="t" x="335" y="218">Sr</text>
 <rect class="m"  x="352" y="198" width="104" height="40" rx="4"/><text class="c" x="404" y="212">0x68 + R</text><text class="s" x="404" y="228">0xD1</text>
 <rect class="sl" x="456" y="198" width="30"  height="40" rx="4"/><text class="t" x="471" y="218">A</text>
-<rect class="sl" x="486" y="198" width="104" height="40" rx="4"/><text class="c" x="538" y="212">0x68</text><text class="s" x="538" y="228">레지스터 값</text>
+<rect class="sl" x="486" y="198" width="104" height="40" rx="4"/><text class="c" x="538" y="212">0x68</text><text class="s" x="538" y="228">레지스터 데이터</text>
 <rect class="m"  x="590" y="198" width="30"  height="40" rx="4"/><text class="t" x="605" y="218">N</text>
 <rect class="cd" x="620" y="198" width="34"  height="40" rx="4"/><text class="t" x="637" y="218">P</text>
 
 <path class="br" d="M50 246 V252 H318 V246"/>
 <text class="fn" x="184" y="266">XIic_Send(..., &amp;reg, 1, XIIC_REPEATED_START)</text>
-<text class="s"  x="184" y="282">① "0x75번부터 읽겠다" — 위치만 알려 주고 STOP 없이 끝낸다</text>
+<text class="s"  x="184" y="282">① 레지스터 포인터 설정(0x75) — STOP 없이 종료</text>
 <path class="br" d="M352 246 V252 H654 V246"/>
 <text class="fn" x="503" y="266">XIic_Recv(..., buf, 1, XIIC_STOP)</text>
-<text class="s"  x="503" y="282">② 다시 START(Sr) 하고 읽는다. 마지막 바이트 뒤에 N, P</text>
+<text class="s"  x="503" y="282">② 반복 START(Sr) 후 수신. 마지막 바이트 뒤 NACK, STOP</text>
 
 <!-- notes -->
-<text class="sl2" x="16" y="322">· S = START, P = STOP, Sr = 반복 START(STOP 없이 다시 START). A = ACK("받았다"), N = NACK("그만 보내라").</text>
-<text class="sl2" x="16" y="342">· 첫 바이트는 언제나 [7비트 주소 + R/W 1비트]다. 0x68을 왼쪽으로 한 칸 밀고 쓰기면 0, 읽기면 1 → 0xD0 / 0xD1.</text>
-<text class="sl2" x="16" y="362">· 여러 바이트를 읽으면 ② 구간의 [값][A]가 반복되고, MPU6050은 레지스터 번호를 1씩 올려 가며 보낸다.</text>
-<text class="sl2" x="16" y="382">· 주소 바이트 뒤에 A가 안 오면(아무도 0x68이 아니면) 거기서 끝난다 → XIic_Send가 0을 돌려준다.</text>
+<text class="sl2" x="16" y="322">· S = START, P = STOP, Sr = 반복 START(STOP 없이 다시 START). A = ACK, N = NACK(주소 불일치 또는 마지막 수신 바이트).</text>
+<text class="sl2" x="16" y="342">· 주소 바이트 = [7비트 슬레이브 주소][R/W]. 0x68 &lt;&lt; 1 | R/W → 쓰기 0xD0, 읽기 0xD1.</text>
+<text class="sl2" x="16" y="362">· 버스트 읽기: ② 구간의 [데이터][A]가 반복되며, MPU6050은 레지스터 포인터를 자동 증가시킨다.</text>
+<text class="sl2" x="16" y="382">· 주소 바이트에 NACK가 오면(해당 주소의 슬레이브 없음) 트랜잭션이 종료되고 XIic_Send는 0을 반환한다.</text>
 </svg>

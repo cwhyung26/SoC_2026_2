@@ -24,12 +24,12 @@
 .pin {font:600 10px Consolas,monospace;fill:#1d9e75;text-anchor:start;dominant-baseline:central;}
 </style>
 <rect class="bg" x="0" y="0" width="760" height="330"/>
-<text class="h" x="16" y="24">이번 주 하드웨어 — AXI IIC 하나로 MPU6050과 대화한다</text>
+<text class="h" x="16" y="24">시스템 구성 — AXI IIC를 통한 MPU6050 접근</text>
 
 <rect class="zone" x="16" y="40" width="520" height="230" rx="8"/>
 <text class="zt" x="276" y="56">Zynq (xc7z007s)</text>
 <rect class="zone" x="560" y="40" width="184" height="230" rx="8"/>
-<text class="zt" x="652" y="56">shield 브레드보드</text>
+<text class="zt" x="652" y="56">Pmod JA · shield</text>
 
 <!-- PS -->
 <rect class="ps" x="30" y="100" width="100" height="70" rx="6"/>
@@ -59,14 +59,14 @@
 <!-- ILA -->
 <rect class="ila" x="420" y="140" width="100" height="44" rx="6"/>
 <text class="t" x="470" y="156">system_ila_0</text>
-<text class="s" x="470" y="172">SCL·SDA를 본다</text>
+<text class="s" x="470" y="172">SCL·SDA 프로브</text>
 <path class="dbg" d="M470 101 V140"/>
 
 <!-- IIC lines to shield -->
 <path class="wire" d="M400 90 H600"/>
 <path class="wire" d="M400 112 H600"/>
-<text class="pin" x="420" y="82">SCL  (P16)</text>
-<text class="pin" x="512" y="122">SDA  (P15)</text>
+<text class="pin" x="412" y="82">SCL  (JA4, Y17)</text>
+<text class="pin" x="490" y="122">SDA  (JA3, Y16)</text>
 
 <!-- led / sw lines -->
 <path class="al" d="M400 188 H600"/>
@@ -78,13 +78,13 @@
 <rect class="ext" x="600" y="70" width="130" height="64" rx="6"/>
 <text class="t" x="665" y="88">GY-521</text>
 <text class="s" x="665" y="104">MPU6050, 주소 0x68</text>
-<text class="s" x="665" y="118">VCC 3.3V · GND</text>
+<text class="s" x="665" y="118">Pmod JA 윗줄 장착</text>
 
 <rect class="ext" x="600" y="168" width="130" height="40" rx="6"/>
 <text class="t" x="665" y="188">LED 4개 (2,4,6,8번)</text>
 <rect class="ext" x="600" y="218" width="130" height="40" rx="6"/>
 <text class="t" x="665" y="238">스위치 4개 (10~13번)</text>
 
-<text class="sl" x="16" y="292">· SCL/SDA 핀은 보드 인터페이스 shield_i2c가 정해 준다 → XDC에는 7주차와 같은 sw4·led4 8핀만 있다.</text>
-<text class="sl" x="16" y="312">· 인터럽트는 쓰지 않는다. PS가 원할 때 묻고(쓰기·읽기), MPU6050은 묻는 말에만 답한다.</text>
+<text class="sl" x="16" y="292">· SCL/SDA: 외부 포트 iic_rtl, XDC로 Pmod JA 4번(Y17)·3번(Y16)에 배정. sw4·led4 8핀은 7주차와 동일.</text>
+<text class="sl" x="16" y="312">· 인터럽트 미사용(폴링). PS가 트랜잭션을 개시하고 MPU6050은 슬레이브로 응답한다.</text>
 </svg>
