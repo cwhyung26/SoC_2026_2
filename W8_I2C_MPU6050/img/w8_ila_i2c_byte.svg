@@ -15,8 +15,8 @@
   </style>
 
   <rect width="1200" height="560" fill="#ffffff"/>
-  <text x="600" y="34" text-anchor="middle" class="title">ILA로 보는 I²C 한 바이트 — START, 0x68+W(0xD0), ACK</text>
-  <text x="600" y="58" text-anchor="middle" class="sub">ILA 50 MHz, I²C 100 kHz → SCL 한 주기(비트 하나) ≈ 500 샘플. 비트 값은 SCL이 High인 동안의 SDA로 읽는다.</text>
+  <text x="600" y="34" text-anchor="middle" class="title">ILA 파형: START, 주소 바이트 0x68+W(0xD0), ACK</text>
+  <text x="600" y="58" text-anchor="middle" class="sub">ILA 50 MHz, SCL 100 kHz → 1비트 ≈ 500샘플. 비트 값 = SCL High 구간의 SDA 레벨.</text>
 
   <!-- sampling guides: SCL high centres -->
   <path class="samp" d="M275 90 V390 M375 90 V390 M475 90 V390 M575 90 V390 M675 90 V390 M775 90 V390 M875 90 V390 M975 90 V390 M1075 90 V390"/>
@@ -31,7 +31,7 @@
 
   <!-- sda_t : 1 = released (pull-up), 0 = Zynq drives low -->
   <text x="30" y="315" class="sig">sda_t</text>
-  <text x="30" y="335" class="small">(1 = 놓음)</text>
+  <text x="30" y="335" class="small">(1 = High-Z)</text>
   <path class="t" d="M120 290 H160 V340 H210 V290 H410 V340 H510 V290 H610 V340 H1010 V290 H1160"/>
 
   <!-- START marker -->
@@ -50,12 +50,12 @@
   <text x="1075" y="448" text-anchor="middle" class="small" fill="#1d9e75">ACK</text>
 
   <!-- ACK callout -->
-  <rect x="1012" y="252" width="92" height="40" rx="6" fill="#e1f5ee" stroke="#1d9e75"/>
-  <text x="1058" y="268" text-anchor="middle" class="small" fill="#1d9e75">Zynq는 놓았는데</text>
-  <text x="1058" y="284" text-anchor="middle" class="small" fill="#1d9e75">SDA=0 → MPU6050</text>
+  <rect x="1112" y="252" width="62" height="40" rx="6" fill="#e1f5ee" stroke="#1d9e75"/>
+  <text x="1143" y="268" text-anchor="middle" class="small" fill="#1d9e75">sda_t=1</text>
+  <text x="1143" y="284" text-anchor="middle" class="small" fill="#1d9e75">슬레이브 ACK</text>
 
   <rect x="30" y="470" width="1140" height="80" rx="10" fill="#f8fafc" stroke="#a7bad0" stroke-width="1.5"/>
-  <text x="50" y="496" class="body">· 빨간 점선(SCL High의 가운데)에서 SDA를 읽으면 1 1 0 1 0 0 0 0 = 0xD0. SDA는 SCL이 Low일 때만 바뀐다 — 바뀌는 순간이 SCL High면 그게 START/STOP이다.</text>
-  <text x="50" y="518" class="body">· sda_t가 0이면 Zynq가 SDA를 끌어내리고, 1이면 놓는다. 놓았는데 sda_i가 0이면 상대(MPU6050)가 끌어내린 것이다 — 9번째 클럭의 ACK.</text>
-  <text x="50" y="540" class="body">· 0x69처럼 없는 주소를 부르면 9번째 클럭에서 아무도 끌어내리지 않아 sda_i가 1로 남는다 = NACK.</text>
+  <text x="50" y="496" class="body">· 빨간 점선(SCL High 중앙)에서 SDA 샘플링: 1 1 0 1 0 0 0 0 = 0xD0. 데이터 전이는 SCL Low 구간에서만 발생하며, SCL High 구간의 전이는 START/STOP 조건이다.</text>
+  <text x="50" y="518" class="body">· sda_t = 0: 마스터가 SDA를 Low 구동, sda_t = 1: 출력 해제. sda_t = 1에서 sda_i = 0이면 슬레이브가 구동한 것(9번째 클럭의 ACK).</text>
+  <text x="50" y="540" class="body">· 존재하지 않는 주소(예: 0x69)에서는 9번째 클럭에 SDA를 구동하는 장치가 없어 sda_i = 1(NACK).</text>
 </svg>

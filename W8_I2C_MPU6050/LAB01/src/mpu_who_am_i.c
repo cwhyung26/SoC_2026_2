@@ -1,13 +1,13 @@
 /*
- * mpu_who_am_i.c - W8 chapter 1: first conversation with the MPU6050
+ * mpu_who_am_i.c - W8 chapter 1: WHO_AM_I check and SLEEP release on the MPU6050
  *
- *   1. read  WHO_AM_I   (0x75)  -> 0x68 means "I am an MPU6050"
- *   2. read  PWR_MGMT_1 (0x6B)  -> 0x40 after power-up (sleep bit = 1)
- *   3. write PWR_MGMT_1 = 0x00  -> wake the sensor up
- *   4. read  PWR_MGMT_1 again   -> 0x00 proves the write went in
+ *   1. read  WHO_AM_I   (0x75)  -> 0x68 identifies the MPU6050
+ *   2. read  PWR_MGMT_1 (0x6B)  -> 0x40 after power-up (SLEEP bit = 1)
+ *   3. write PWR_MGMT_1 = 0x00  -> clear SLEEP
+ *   4. read  PWR_MGMT_1 again   -> read-back 0x00 verifies the write
  *   5. every second: write PWR_MGMT_1, read WHO_AM_I (chapter 3 captures this)
  *
- *   led4: all on (0xF) while WHO_AM_I reads 0x68, all off when there is no answer
+ *   led4: all on (0xF) while WHO_AM_I reads 0x68, all off on NACK
  */
 #include "xparameters.h"
 #include "xiic_l.h"
@@ -21,7 +21,7 @@
 #define MPU_ADDR    0x68    /* 7-bit I2C address of the MPU6050 (AD0 = 0) */
 
 #define PWR_MGMT_1  0x6B    /* power management, bit 6 = SLEEP */
-#define WHO_AM_I    0x75    /* always reads 0x68 */
+#define WHO_AM_I    0x75    /* device ID, fixed 0x68 */
 
 /* write one byte (val) into register reg. returns 2 on success. */
 int mpu_write(u8 reg, u8 val)
@@ -40,7 +40,7 @@ int mpu_read(u8 reg, u8 *buf, int len)
 
     n = XIic_Send(IIC_BASE, MPU_ADDR, &reg, 1, XIIC_REPEATED_START);
     if (n != 1) {
-        return 0;                 /* no ACK: nobody at MPU_ADDR */
+        return 0;                 /* address NACK: no slave at MPU_ADDR */
     }
     return XIic_Recv(IIC_BASE, MPU_ADDR, buf, len, XIIC_STOP);
 }
@@ -52,14 +52,14 @@ int main(void)
 
     xil_printf("\n\r=== W8 LAB01 : MPU6050 WHO_AM_I ===\n\r");
 
-    while (mpu_read(WHO_AM_I, &who, 1) != 1) {    /* no answer: try again */
+    while (mpu_read(WHO_AM_I, &who, 1) != 1) {    /* NACK: retry after 1 s */
         Xil_Out32(GPIO2_DATA, 0x0);                /* LEDs off */
         xil_printf("I2C read failed - check wiring (SCL, SDA, 3.3V, GND)\n\r");
         sleep(1);
     }
     xil_printf("WHO_AM_I   = 0x%02x\n\r", who);
     if (who == 0x68) {
-        Xil_Out32(GPIO2_DATA, 0xF);                /* found it: all LEDs on */
+        Xil_Out32(GPIO2_DATA, 0xF);                /* device identified: all LEDs on */
     }
 
     mpu_read(PWR_MGMT_1, &pwr, 1);
@@ -77,7 +77,7 @@ int main(void)
         if (who == 0x68) {
             Xil_Out32(GPIO2_DATA, 0xF);
         } else {
-            Xil_Out32(GPIO2_DATA, 0x0);    /* sensor stopped answering */
+            Xil_Out32(GPIO2_DATA, 0x0);    /* transaction failed */
         }
         xil_printf("who = 0x%02x\n\r", who);
     }

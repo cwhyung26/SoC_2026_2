@@ -5,7 +5,7 @@
  *                 -> ax, ay, az (16-bit signed, 16384 = 1 g)
  *                 -> print raw and milli-g
  *                 -> sw4[1:0] picks the axis (0 = X, 1 = Y, 2 = Z, 3 = none)
- *                 -> led4 shows the size of that axis as a bar (0 ~ 4 LEDs)
+ *                 -> led4 shows the magnitude of that axis as a 4-level bar
  */
 #include "xparameters.h"
 #include "xiic_l.h"
@@ -58,9 +58,9 @@ int main(void)
         xil_printf("MPU6050 not found (WHO_AM_I = 0x%02x)\n\r", who);
         return 0;
     }
-    mpu_write(PWR_MGMT_1, 0x00);          /* wake up             */
+    mpu_write(PWR_MGMT_1, 0x00);          /* clear SLEEP         */
     mpu_write(ACCEL_CONFIG, 0x00);        /* +-2 g               */
-    usleep(100000);                       /* let it settle 100 ms */
+    usleep(100000);                       /* settling time 100 ms */
 
     while (1) {
         mpu_read(ACCEL_XOUT_H, d, 6);
@@ -75,7 +75,7 @@ int main(void)
         if (sel == 0) v = ax;
         if (sel == 1) v = ay;
         if (sel == 2) v = az;
-        if (v < 0) v = -v;                /* size only, sign does not matter */
+        if (v < 0) v = -v;                /* magnitude only */
 
         led = 0x0;
         if (v >  4096) led = 0x1;         /* > 0.25 g */
